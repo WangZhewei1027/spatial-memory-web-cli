@@ -158,7 +158,7 @@ spatial-memory miniapp nearby --data '{"user_lat":31.2,"user_lng":121.5,"max_dis
 spatial-memory miniapp scene-preview --data '{"scene_id":"SCENE_ID","organization_id":"TEAM_ID"}'
 ```
 
-`admin` 命令仅 super_admin 可用。`admin clean` 的 `action` 为 `clean-rows`（需要 `workspaceId`）、`clean-files` 或 `both`；服务端开启对象删除时 `clean-files` 会实际回收文件，请先在测试环境确认。`miniapp` 命令调用小程序公开接口，无需登录：`activity-progress`、`activity-records` 使用 `--query`，`submit-record`、`nearby`、`huge`、`scene-manifest`、`scene-preview`、`anchor-candidates`、`anchor-content` 使用 `--data`，字段与 Web 仓库 `docs/miniapp-api.md` 一致。已停用的 `/api/miniapp/anchors/recognize` 不提供命令。Better Auth 的其他 `/api/auth/*` 端点通过 `auth` 命令或 `api` 调用。
+`admin` 命令仅 super_admin 可用。`admin clean` 的 `action` 为 `clean-rows`（需要 `workspaceId`）、`clean-files` 或 `both`；服务端开启对象删除时 `clean-files` 会实际回收文件，请先在测试环境确认。`miniapp` 命令调用小程序公开接口，无需登录：`activity-progress`、`activity-records` 使用 `--query`，`submit-record`、`nearby`、`huge`、`scene-manifest`、`scene-preview`、`anchor-candidates`、`anchor-content` 使用 `--data`，字段与 Web 仓库 `docs/miniapp/miniapp-api.md` 一致。已停用的 `/api/miniapp/anchors/recognize` 不提供命令。Better Auth 的其他 `/api/auth/*` 端点通过 `auth` 命令或 `api` 调用。
 
 ## 输出与验证
 
