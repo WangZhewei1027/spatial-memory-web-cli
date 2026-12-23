@@ -1,6 +1,6 @@
 {
   "name": "spatial-memory-web-cli",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Standalone CLI for Spatial Memory Web teams, collections, assets, placements and scenes",
   "type": "module",
   "license": "UNLICENSED",
@@ -28,7 +28,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "@spatial-memory/scene-authoring": "file:vendor/spatial-memory-scene-authoring-0.3.0.tgz",
+    "@spatial-memory/scene-authoring": "file:vendor/spatial-memory-scene-authoring-0.3.1.tgz",
     "@spatial-memory/scene-renderer": "file:vendor/spatial-memory-scene-renderer-0.2.1.tgz"
   },
   "bundleDependencies": [

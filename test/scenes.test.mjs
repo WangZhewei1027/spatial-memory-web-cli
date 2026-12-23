@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fixture } from "./helpers.mjs";
 
@@ -55,7 +55,7 @@ test("schema 6 scene create/get/save and stale-lock conflicts use the independen
   assert.equal((await f.cli(write)).code, 0);
   const conflict = await f.cli(write); assert.equal(conflict.code, 1); assert.match(conflict.stderr, /lock conflict/);
   for (const bad of ["-1", "1.5", "NaN", "9007199254740992"]) assert.equal((await f.cli([...write.slice(0,-1),bad])).code, 2);
-  for (const version of [1,2,4,5,7,8]) {
+  for (const version of [1,2,4,5,7,8,9,10]) {
     await writeFile(file, JSON.stringify({ ...scene, schemaVersion: version }));
     assert.equal((await f.cli(["scenes", "validate", file])).code, 2);
   }
@@ -76,4 +76,28 @@ test("scene validation rejects cyclic groups and invalid scalar automation befor
   scene.content.instances = [{ id: "text", text: { content: "hello", color: "#ffffff", fontSize: 0.1, width: 1, align: "left" }, position: [0,0,0], rotation: [0,0,0], scale: [1,1,1], animation: null, opacity: 2 }];
   await writeFile(file, JSON.stringify(scene));
   assert.equal((await f.cli(["scenes", "validate", file])).code, 2);
+});
+
+test("scene lighting passes local validation and is saved unchanged; invalid lighting stays offline", async (t) => {
+  const sent = [];
+  const f = await fixture(t, async (req, res) => {
+    let raw = ""; for await (const chunk of req) raw += chunk;
+    assert.equal(req.method, "PATCH"); sent.push(JSON.parse(raw));
+    res.end(JSON.stringify({ data: { id: "scene-id", lock_version: 4, document: sent.at(-1).document } }));
+  });
+  const scene = JSON.parse((await f.cli(["scenes", "init"])).stdout), file = join(f.dir, "lit.json");
+  const lighting = { ambientColor: "#dde6f5", ambientIntensity: 0.4, directionalColor: "#ffe2bd", directionalIntensity: 2.2, azimuth: 60, elevation: 37, environment: "studio", environmentIntensity: 0.4, environmentRotation: 0 };
+  const save = async value => { await writeFile(file, JSON.stringify({ ...scene, content: { ...scene.content, lighting: value } })); return f.cli(["scenes", "save", "scene-id", "--scene-file", file, "--lock-version", "3"]); };
+  const saved = await save(lighting);
+  assert.equal(saved.code, 0, saved.stderr);
+  assert.deepEqual(sent[0].document.content.lighting, lighting); assert.equal(sent[0].expectedLockVersion, 3);
+  const out = join(f.dir, "moved.json");
+  const moved = await f.cli(["scenes", "apply", "--scene-file", file, "--ops", JSON.stringify([{ type: "scene.update", patch: { lighting: { azimuth: -30 } } }]), "--out", out]);
+  assert.equal(moved.code, 0, moved.stderr);
+  assert.deepEqual(JSON.parse(await readFile(out, "utf8")).content.lighting, { ...lighting, azimuth: -30 });
+  for (const [field, value] of [["azimuth", 181], ["ambientColor", "white"], ["shadows", true]]) {
+    const rejected = await save({ ...lighting, [field]: value });
+    assert.equal(rejected.code, 2); assert.match(rejected.stderr, new RegExp(`content\\.lighting\\.${field}`));
+  }
+  assert.equal(sent.length, 1);
 });

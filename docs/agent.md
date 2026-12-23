@@ -18,6 +18,21 @@
 
 旋转较多的运动把航向和俯仰拆到两层：父分组只做 `position` 与 `rotation.y`，子节点做 `rotation.x`、`rotation.z`，可避开欧拉角在 ±90° 的跳变。同一组关键帧放进缩小的父分组，就能得到同步的缩小版动作。
 
+## 灯光
+
+`content.lighting` 设置整个场景的环境光、主光和反射环境，编辑器、`scenes render` 与小程序使用同一套参数。首次设置要给全部字段，之后可以只改其中几项：
+
+```json
+[{ "type": "scene.update", "patch": { "lighting": {
+  "ambientColor": "#dde6f5", "ambientIntensity": 0.4,
+  "directionalColor": "#ffe2bd", "directionalIntensity": 2.2,
+  "azimuth": 60, "elevation": 37,
+  "environment": "studio", "environmentIntensity": 0.4, "environmentRotation": 0
+} } }]
+```
+
+方位角 0° 朝 +Z、90° 朝 +X，高度角 90° 为正上方，单位都是度。`"unset": ["/lighting"]` 恢复默认灯光。播放器不产生实时阴影，需要阴影时烘焙进模型贴图。带灯光的场景需要支持播放 schema 10 的小程序版本。
+
 ## 操作文件
 
 `--ops` 接收 JSON 数组、`@文件` 或 `-` 标准输入。位置单位为米，欧拉 XYZ 旋转为弧度，时间为秒。操作由共享 `@spatial-memory/scene-authoring` 包校验和执行；其 README 是完整操作契约。

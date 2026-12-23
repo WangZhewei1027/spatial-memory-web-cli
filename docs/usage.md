@@ -5,7 +5,7 @@
 ## 登录与服务地址
 
 ```bash
-npm install --global ./spatial-memory-web-cli-0.3.1.tgz
+npm install --global ./spatial-memory-web-cli-0.3.2.tgz
 export SPATIAL_MEMORY_BASE_URL=https://www.spatialmemory.online
 spatial-memory auth login --provider google
 # 或使用邮箱/手机号和密码
@@ -72,7 +72,7 @@ spatial-memory scenes archive SCENE_ID --lock-version 1
 spatial-memory scenes restore SCENE_ID --lock-version 2
 ```
 
-`init` 和 `validate` 离线处理 schema 6 编辑文档。支持欧拉角、嵌套分组、媒体、空间文字、透明度/音量关键帧、空间音频与 `viewerPosition` 观看位置。读取 `data.lock_version` 后将同一值传给 `--lock-version`；其他编辑者先保存会返回 409，必须重读并合并，CLI 不覆盖。服务端另外校验素材存在、团队归属与当前资源。场景不通过 `assets create` 创建。
+`init` 和 `validate` 离线处理 schema 6 编辑文档。支持欧拉角、嵌套分组、媒体、空间文字、透明度/音量关键帧、空间音频、`viewerPosition` 观看位置与 `lighting` 场景灯光。读取 `data.lock_version` 后将同一值传给 `--lock-version`；其他编辑者先保存会返回 409，必须重读并合并，CLI 不覆盖。服务端另外校验素材存在、团队归属与当前资源。场景不通过 `assets create` 创建。
 
 ## VPS 地图
 

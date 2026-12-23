@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 — 2026-12-23
+
+- 更新共享校验包至 scene-authoring 0.3.1，`scenes validate`、`apply` 和 `save` 接受 `content.lighting` 场景灯光，并在发送前指出无效的灯光参数。0.3.1 会以「未知字段 lighting」拒绝这类场景。
+
 ## 0.3.1 — 2026-12-23
 
 - 更新场景渲染器至 0.2.1，`scenes render` 与 `assets inspect` 的光照、反射和文字材质与当前场景编辑器、小程序一致。
