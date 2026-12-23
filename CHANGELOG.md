@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-23
 
+- 更新场景渲染器至 0.2.1，`scenes render` 与 `assets inspect` 的光照、反射和文字材质与当前场景编辑器、小程序一致。
+- 使用文档增加 VPS 地图的创建、上传、导入和绑定命令。Agent 流程增加按真实空间摆放和用实拍照片核对的方法。
 - 补齐 Web 服务全部业务 API 命令：`members`、`invitations`、`activities`、`activity-placements`、`activity-records`、`admin`、`miniapp`、`uploads` 与 `content duplicate`，以及 `orgs placements/map-scan-model/pin/unpin`、`placements content`、`assets by-hash`、`users update-me/role/search/by-ids`、`logs report`。
 - 资源命令目录支持可选路径、位置参数映射为查询参数和多 ID 列表；新命令在发送请求前校验参数，已有命令路由不变。
 - 新增 `auth login --provider google`：本机浏览器登录、一次性 PKCE 授权码交换、验证后保存本站会话；支持手动打开、整体登录超时与 Ctrl+C 取消。

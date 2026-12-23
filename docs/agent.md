@@ -12,6 +12,12 @@
 6. **验证并看图。** `scenes validate --run SHOW --remote --org TEAM` 检查服务器资源归属与动画，服务器尚未升级时先保留离线校验并在最终保存时处理服务器结果。`scenes render --run SHOW --times 0,3,8 --cameras audience,top,side --output-dir ./frames` 生成图片及 manifest。用 agent 的图像查看工具读取实际图片；检查加载错误、遮挡、大小、朝向、关键时刻与镜头覆盖。修正后重新 apply/render，保存图片及报告。完成条件是所有关键时刻已查看，失败和未验证项明确记录；图片存在本身不算视觉通过。
 7. **保存。** 已关联远端的草稿用 `scenes save --run SHOW --revision N`；新草稿再加 `--org TEAM --name 演出名称`。完成条件是服务器返回 scene ID 与新 lockVersion，且 run 记录保存事件。向用户报告场景 ID、预览文件及尚未解决的问题。
 
+## 与真实空间结合
+
+场景绑定 VPS 地图后，坐标原点和轴就是地图标定时选的实物位置，单位为米。从点云读出桌沿、墙面和设备的坐标，再按这些坐标摆放节点。验证时给 `--cameras` 传入建图照片的相机位姿（`position`、`target`、`up`、`fov`），把渲染图叠到照片上检查描边与实物是否重合。播放器没有真实物体遮挡。地图导入与绑定命令见 [usage.md](usage.md#vps-地图)。
+
+旋转较多的运动把航向和俯仰拆到两层：父分组只做 `position` 与 `rotation.y`，子节点做 `rotation.x`、`rotation.z`，可避开欧拉角在 ±90° 的跳变。同一组关键帧放进缩小的父分组，就能得到同步的缩小版动作。
+
 ## 操作文件
 
 `--ops` 接收 JSON 数组、`@文件` 或 `-` 标准输入。位置单位为米，欧拉 XYZ 旋转为弧度，时间为秒。操作由共享 `@spatial-memory/scene-authoring` 包校验和执行；其 README 是完整操作契约。

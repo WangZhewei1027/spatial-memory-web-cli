@@ -5,7 +5,7 @@
 ## 登录与服务地址
 
 ```bash
-npm install --global ./spatial-memory-web-cli-0.3.0.tgz
+npm install --global ./spatial-memory-web-cli-0.3.1.tgz
 export SPATIAL_MEMORY_BASE_URL=https://www.spatialmemory.online
 spatial-memory auth login --provider google
 # 或使用邮箱/手机号和密码
@@ -74,6 +74,20 @@ spatial-memory scenes restore SCENE_ID --lock-version 2
 
 `init` 和 `validate` 离线处理 schema 6 编辑文档。支持欧拉角、嵌套分组、媒体、空间文字、透明度/音量关键帧、空间音频与 `viewerPosition` 观看位置。读取 `data.lock_version` 后将同一值传给 `--lock-version`；其他编辑者先保存会返回 409，必须重读并合并，CLI 不覆盖。服务端另外校验素材存在、团队归属与当前资源。场景不通过 `assets create` 创建。
 
+## VPS 地图
+
+地图接口没有专用命令，使用通用 `api`。ZIP 的内容和标定字段见 Web 仓库 `docs/scenes/scene-vps.md`。
+
+```bash
+spatial-memory api GET /api/organizations/TEAM_ID/vps-maps
+spatial-memory api POST /api/organizations/TEAM_ID/vps-maps --data @map.json > upload.json
+curl --fail -T map.zip -H "Content-Type: application/zip" -H "x-oss-forbid-overwrite: true" "$(jq -r '.data.uploadUrl // .uploadUrl' upload.json)"
+spatial-memory api POST /api/organizations/TEAM_ID/vps-maps/VERSION_ID/complete --data '{}' --timeout 290000
+spatial-memory api PATCH /api/scenes/SCENE_ID --data '{"expectedLockVersion":1,"vpsMapVersionId":"VERSION_ID"}'
+```
+
+`map.json` 为 `{"name":"办公室","size":ZIP字节数,"calibration":{"origin":[x,y,z],"up":[x,y,z],"xAxis":[x,y,z],"metersPerUnit":1}}`。`VERSION_ID` 是创建响应中的 `id`。`uploadUrl` 是 30 分钟内有效的签名地址，不要写入日志或发给他人，用后删除 `upload.json`。大地图导入需要几十秒，`--timeout` 要留够。绑定后场景的 `lock_version` 加一，继续编辑前重新读取。
+
 ## 放置点与管理接口
 
 ```bash
@@ -108,7 +122,7 @@ spatial-memory orgs pin TEAM_ID
 spatial-memory orgs unpin TEAM_ID
 ```
 
-`members remove` 使用成员记录 ID（`member_id`），不是用户 ID。邀请链接不能授予 owner；`workspace_id` 只作为加入后的跳转目标。`users search` 按完整邮箱、11 位手机号，或至少 3 个字符的名称/邮箱前缀查询，需要团队添加成员权限。`users by-ids USER_ID ...` 批量读取用户名称，`users update-me --name` 修改自己的显示名称，`users role` 返回全局角色。
+`members remove` 使用成员记录 ID（`member_id`），不是用户 ID。邀请链接不能授予 owner；`workspace_id` 只作为加入后的跳转目标。`users search` 按完整邮箱、11 位手机号，或至少 3 个字符的名称/邮箱前缀查询，需要团队添加成员权限。`users by-ids USER_ID ...` 批量读取同团队用户的名称，其他人的 ID 不会返回，`users update-me --name` 修改自己的显示名称，`users role` 返回全局角色。
 
 ## 活动
 

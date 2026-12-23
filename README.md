@@ -4,10 +4,10 @@
 
 ## 安装和连接线上服务
 
-收到 `spatial-memory-web-cli-0.3.0.tgz` 后，在任意目录安装：
+收到 `spatial-memory-web-cli-0.3.1.tgz` 后，在任意目录安装：
 
 ```bash
-npm install --global ./spatial-memory-web-cli-0.3.0.tgz
+npm install --global ./spatial-memory-web-cli-0.3.1.tgz
 spatial-memory --version
 spatial-memory --help
 
